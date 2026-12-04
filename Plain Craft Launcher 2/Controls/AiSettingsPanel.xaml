@@ -1,0 +1,70 @@
+<UserControl x:Class="PCL.AiSettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PCL"
+             KeyDown="Panel_KeyDown">
+    <Border Width="540" CornerRadius="12" Background="{DynamicResource ColorBrushBackground}"
+            BorderBrush="{DynamicResource GlassEdge}" BorderThickness="1" Padding="24,20,24,22">
+        <Border.Effect>
+            <DropShadowEffect Color="{DynamicResource ColorObjectMsgBoxShadow}" BlurRadius="24" ShadowDepth="3"
+                              RenderingBias="Performance" Opacity="0.6" />
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{DynamicResource AI.Settings.Title}" FontSize="18" FontWeight="Bold"
+                           TextTrimming="None" VerticalAlignment="Center"
+                           Foreground="{DynamicResource ColorBrush1}" />
+                <local:MyIconButton Grid.Column="1" x:Name="BtnClose" Height="26" Width="26" Theme="White"
+                                    SvgIcon="lucide/x" Click="BtnClose_Click"
+                                    ToolTip="{DynamicResource AI.Settings.Close}" />
+            </Grid>
+            <TextBlock Grid.Row="1" Text="{DynamicResource AI.Settings.Subtitle}" Margin="0,7,0,0"
+                       FontSize="12" TextWrapping="Wrap" TextTrimming="None"
+                       Foreground="{DynamicResource ColorBrushGray4}" />
+            <StackPanel Grid.Row="2" Margin="0,18,0,0">
+                <TextBlock Text="{DynamicResource AI.Settings.ApiKey}" FontSize="12" Margin="2,0,0,5"
+                           Foreground="{DynamicResource ColorBrush4}" />
+                <local:MyTextBox x:Name="TxtApiKey" Height="34" CornerRadius="9"
+                                 HintText="{DynamicResource AI.Settings.ApiKeyHint}" />
+                <TextBlock Text="{DynamicResource AI.Settings.BaseUrl}" FontSize="12" Margin="2,13,0,5"
+                           Foreground="{DynamicResource ColorBrush4}" />
+                <local:MyTextBox x:Name="TxtBaseUrl" Height="34" CornerRadius="9"
+                                 HintText="{DynamicResource AI.Settings.BaseUrlHint}" />
+                <TextBlock Text="{DynamicResource AI.Settings.Model}" FontSize="12" Margin="2,13,0,5"
+                           Foreground="{DynamicResource ColorBrush4}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <local:MyComboBox x:Name="CmbModel" Height="34" IsEditable="True"
+                                      HintText="{DynamicResource AI.Settings.ModelHint}" />
+                    <local:MyButton Grid.Column="1" x:Name="BtnDetect" Width="116" Height="34" Margin="10,0,0,0"
+                                    Text="{DynamicResource AI.Settings.Detect}" Click="BtnDetect_Click" />
+                </Grid>
+            </StackPanel>
+            <TextBlock Grid.Row="3" x:Name="LabStatus" Margin="2,12,0,0" FontSize="12" TextWrapping="Wrap"
+                       TextTrimming="None" Visibility="Collapsed"
+                       Foreground="{DynamicResource ColorBrushGray3}" />
+            <Grid Grid.Row="4" Margin="0,18,0,0">
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                    <local:MyButton x:Name="BtnCancel" Width="92" Height="32" Margin="0,0,10,0"
+                                    Text="{DynamicResource Common.Action.Cancel}" Click="BtnCancel_Click" />
+                    <local:MyButton x:Name="BtnSave" Width="92" Height="32" ColorType="Highlight"
+                                    Text="{DynamicResource AI.Settings.Save}" Click="BtnSave_Click" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

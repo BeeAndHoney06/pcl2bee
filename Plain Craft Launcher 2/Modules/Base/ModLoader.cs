@@ -43,7 +43,21 @@ public static class ModLoader
             // 每 50ms 切 UI 线程更新进度条会造成可观的空转占用
             if (loaderTaskbar.Count == 0)
             {
-                if (loaderTaskbarProgressLast != TaskbarItemProgressState.None) return; // 状态未变，无需处理
+                // 只在任务栏状态真的变化时收起进度条，避免主时钟每 50ms 都去改一次可见性
+                if (loaderTaskbarProgressLast != TaskbarItemProgressState.None)
+                {
+                    loaderTaskbarProgressLast = TaskbarItemProgressState.None;
+                    loaderTaskbarProgress = 0d;
+                    ModBase.RunInUi(() =>
+                    {
+                        ModMain.frmMain?.HideTopProgress(FormMain.TopProgressSource.Loader);
+                        if (ModMain.frmMain is null) return;
+                        ModMain.frmMain.TaskbarItemInfo.ProgressState = TaskbarItemProgressState.None;
+                        ModMain.frmMain.BtnExtraDownload.Progress = 0d;
+                        ModMain.frmMain.BtnExtraDownload.ShowRefresh();
+                    });
+                }
+
                 return;
             }
 
@@ -67,11 +81,18 @@ public static class ModLoader
                 loaderTaskbarProgress = loaderTaskbarProgress * 0.9d + newProgress * 0.1d;
             // 仅在进度实际变化时才切 UI 线程刷新，避免无意义的跨线程调用
             if (Math.Abs(oldProgress - loaderTaskbarProgress) > 0.001d)
-                ModBase.RunInUi(() => ModMain.frmMain.BtnExtraDownload.Progress = loaderTaskbarProgress);
+                ModBase.RunInUi(() =>
+                {
+                    if (ModMain.frmMain is null) return;
+                    ModMain.frmMain.BtnExtraDownload.Progress = loaderTaskbarProgress;
+                    ModMain.frmMain.SetTopProgress(loaderTaskbarProgress, loaderTaskbarProgress < 0.015d,
+                        FormMain.TopProgressSource.Loader);
+                });
             // 更新任务栏信息
             if (!loaderTaskbar.Any() || loaderTaskbarProgress == 1d)
             {
                 newState = TaskbarItemProgressState.None;
+                ModBase.RunInUi(() => ModMain.frmMain?.HideTopProgress(FormMain.TopProgressSource.Loader));
             }
             else if (loaderTaskbarProgress < 0.015d)
             {

@@ -12,25 +12,26 @@
             <RowDefinition />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="20" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="20" />
-            <ColumnDefinition Width="1*" />
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
             <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="20" />
         </Grid.ColumnDefinitions>
         <Grid.RenderTransform>
             <ScaleTransform />
         </Grid.RenderTransform>
-        <local:MyButton Grid.Row="3" Grid.Column="2" x:Name="BtnInstance" Height="35" Margin="0,10,10,0" Text="{DynamicResource Launch.Home.SelectInstance}"
+        <local:MyButton Grid.Row="3" Grid.Column="1" x:Name="BtnInstance" Height="35" Margin="0,10,0,0" Text="{DynamicResource Launch.Home.SelectInstance}"
                         IsEnabled="False" Click="BtnInstance_Click" />
         <local:MyButton Grid.Row="3" Grid.Column="3" x:Name="BtnMore" Visibility="Collapsed" Height="35"
                         Click="BtnMore_Click"
-                        Margin="0,10,10,0" TextPadding="36" Text="{DynamicResource Launch.Home.InstanceSettings}" />
+                        Margin="0,10,0,0" TextPadding="36" Text="{DynamicResource Launch.Home.InstanceSettings}" />
         <local:MyCard Grid.ColumnSpan="5" Grid.Row="1" Margin="20,12,20,16"
-                      VerticalAlignment="Center" UseAnimation="False">
+                      VerticalAlignment="Center" MaxHeight="190" UseAnimation="False">
             <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <Grid Margin="10,12" x:Name="PanLogin" />
             </local:MyScrollViewer>
@@ -54,6 +55,30 @@
                 </TextBlock.RenderTransform>
             </TextBlock>
         </Grid>
+        <Border Grid.Row="4" Grid.ColumnSpan="5" Height="40" Margin="20,8,20,0"
+                CornerRadius="20" Background="{DynamicResource GlassControl}"
+                BorderBrush="{DynamicResource GlassEdge}" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <local:MyTextBox x:Name="TxtAiInput" Grid.Column="0" Height="38" Margin="5,0,0,0"
+                                 HasBackground="False" BorderThickness="0" CornerRadius="19" FontSize="12"
+                                 VerticalContentAlignment="Center"
+                                 HintText="{DynamicResource AI.Dialog.PlaceholderShort}"
+                                 KeyDown="TxtAiInput_KeyDown" />
+                <local:MyIconButton Grid.Column="1" x:Name="BtnAiSend" Height="30" Width="30" Margin="0,0,2,0"
+                                    Theme="White" Background="Transparent" SvgIcon="lucide/arrow-up"
+                                    ToolTip="{DynamicResource AI.Dialog.Send}"
+                                    Click="BtnAiSend_Click" />
+                <local:MyIconButton Grid.Column="2" x:Name="BtnAiSettings" Height="30" Width="30" Margin="0,0,5,0"
+                                    Theme="White" Background="Transparent" SvgIcon="lucide/settings"
+                                    ToolTip="{DynamicResource AI.Settings.Title}"
+                                    Click="BtnAiSettings_Click" />
+            </Grid>
+        </Border>
     </Grid>
     <Grid Name="PanLaunching" RenderTransformOrigin="0.5,0.5" Visibility="Collapsed" Opacity="0">
         <Grid.RenderTransform>
@@ -85,7 +110,7 @@
                     <SkewTransform AngleX="-3" />
                 </TextBlock.RenderTransform>
             </TextBlock>
-            <Grid Height="4" Margin="30,12,30,27" SnapsToDevicePixels="True">
+            <Grid Height="4" Margin="30,12,30,27" SnapsToDevicePixels="True" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Name="ProgressLaunchingFinished" Width="69.28*" />
                     <ColumnDefinition Name="ProgressLaunchingUnfinished" Width="30.72*" />

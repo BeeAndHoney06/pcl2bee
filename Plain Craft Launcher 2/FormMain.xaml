@@ -7,7 +7,7 @@
     xmlns:controls="clr-namespace:PCL.Core.UI.Controls;assembly=PCL.Core"
     mc:Ignorable="d"
     KeyDown="FormMain_KeyDown" MouseDown="FormMain_MouseDown" SizeChanged="FormMain_SizeChanged"
-    Closing="FormMain_Closing" Activated="FormMain_Activated" Drop="FrmMain_Drop" StateChanged="WindowStateChanged"
+    Closing="FormMain_Closing" Activated="FormMain_Activated" Deactivated="FormMain_Deactivated" Drop="FrmMain_Drop" StateChanged="WindowStateChanged"
     MouseMove="FormMain_MouseMove"
     x:Name="WindMain" x:Class="PCL.FormMain" Style="{StaticResource MyWindow}"
     AllowDrop="True" Topmost="True" Title="PCL2 Bee Edition" MinHeight="470" MinWidth="810"
@@ -63,7 +63,7 @@
             CornerRadius="12"
             GlassFrameThickness="0" />
     </WindowChrome.WindowChrome>
-    <Grid SnapsToDevicePixels="True" UseLayoutRounding="True">
+    <Grid x:Name="RootLayout" SnapsToDevicePixels="True" UseLayoutRounding="True" TextElement.Foreground="#FFFFFF">
         <Grid.RenderTransform>
             <TransformGroup>
                 <RotateTransform x:Name="TransformRotate" Angle="-4" />
@@ -156,6 +156,8 @@
                 </Canvas>
                 <local:AnimatedBackgroundGrid Grid.Row="0" x:Name="PanTitle" Height="48"
                                               MouseLeftButtonDown="FormDragMove"
+                                              MouseEnter="PanTitle_MouseEnter" MouseLeave="PanTitle_MouseLeave"
+                                              MouseMove="PanTitle_MouseMove"
                                               WindowChrome.IsHitTestVisibleInChrome="True"
                                               BackgroundBrush="{DynamicResource ColorBrushTransparent}">
                     <!-- <Grid.Background> -->
@@ -217,7 +219,7 @@
                                              CornerRadius="17.5" BlurRadius="10" BlurSamplingRate="0.5"
                                              Background="#18FFFFFF" BorderBrush="{DynamicResource GlassEdge}"
                                              BorderThickness="1" IsHitTestVisible="False" />
-                        <StackPanel Grid.Column="1" x:Name="PanTitleSelect" HorizontalAlignment="Left" Height="27"
+                        <StackPanel Grid.Column="1" x:Name="PanTitleSelect" HorizontalAlignment="Center" Height="27"
                                     VerticalAlignment="Center" Orientation="Horizontal" Margin="13,0" Background="Transparent"
                                     MouseLeftButtonDown="PanTitleSelect_MouseLeftButtonDown"
                                     MouseMove="PanTitleSelect_MouseMove"
@@ -230,6 +232,10 @@
                                                  Check="BtnTitleSelect_Click"
                                                  LogoScale="0.9"
                                                  SvgIcon="lucide/download" />
+                            <local:MyRadioButton x:Name="BtnTitleSelectAI" Text="{DynamicResource Main.Tab.AI}" Tag="13" Margin="5,0" Padding="2,0"
+                                                 Check="BtnTitleSelect_Click"
+                                                 LogoScale="0.9"
+                                                 SvgIcon="lucide/sparkles" />
                             <local:MyRadioButton x:Name="BtnTitleSelect2" Text="{DynamicResource Main.Tab.Settings}" Tag="2" Margin="5,0" Padding="2,0"
                                                  Check="BtnTitleSelect_Click"
                                                  LogoScale="1.1"
@@ -254,6 +260,13 @@
                             <TextBlock SnapsToDevicePixels="False" IsHitTestVisible="False" Name="LabTitleInner"
                                        Foreground="White" FontSize="15" />
                         </Viewbox>
+                    </Grid>
+                    <Grid x:Name="PanTitleProgress" Width="230" Height="28" HorizontalAlignment="Center"
+                          VerticalAlignment="Center" Visibility="Collapsed" Opacity="0" IsHitTestVisible="False">
+                        <Border x:Name="PanTitleProgressTrack" Height="4" CornerRadius="2"
+                                VerticalAlignment="Center" Background="#40FFFFFF" />
+                        <Border x:Name="PanTitleProgressFill" Width="0" Height="4" CornerRadius="2"
+                                HorizontalAlignment="Left" VerticalAlignment="Center" Background="#F4FFFFFF" />
                     </Grid>
                     </Grid>
                 </local:AnimatedBackgroundGrid>
@@ -328,6 +341,12 @@
                                      Panel.ZIndex="2" Visibility="Collapsed">
                     <Grid x:Name="PanMsg" Background="#00000000" MouseLeftButtonDown="FormDragMove" />
                 </controls:BlurBorder>
+                <!-- AI 设置：作为窗口内的模态面板，完全复用主窗口的主题与材质 -->
+                <Grid x:Name="PanAiSettings" Grid.Row="0" Grid.RowSpan="2" Panel.ZIndex="3" Visibility="Collapsed"
+                      Background="#66000000" MouseLeftButtonDown="PanAiSettings_BackdropClick">
+                    <local:AiSettingsPanel x:Name="PanAiSettingsCard" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" />
+                </Grid>
             </Grid>
         </Border>
     </Grid>

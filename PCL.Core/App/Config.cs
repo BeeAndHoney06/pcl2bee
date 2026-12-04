@@ -40,6 +40,10 @@ public static partial class Config
 
         [ConfigItem<string>("Profile", "{\"lastUsed\":-1,\"profiles\":[]}", ConfigSource.SharedEncrypt)] public partial string Profiles { get; set; }
 
+        [ConfigItem<string>("AiApiKey", "", ConfigSource.SharedEncrypt)] public partial string AiApiKey { get; set; }
+        [ConfigItem<string>("AiBaseUrl", "https://api.anthropic.com")] public partial string AiBaseUrl { get; set; }
+        [ConfigItem<string>("AiModel", "claude-3-5-sonnet-20241022")] public partial string AiModel { get; set; }
+
     }
 
     /// <summary>

@@ -424,7 +424,10 @@ public partial class PageLaunchLeft
         try
         {
             if (ModLaunch.mcLaunchLoaderReal.State == ModBase.LoadState.Aborted)
+            {
+                ModMain.frmMain.HideTopProgress(FormMain.TopProgressSource.Launch);
                 return;
+            }
             // 阶段状态获取
             var isLaunched = false; // 是否已经启动游戏，只是在等待窗口
             do
@@ -461,6 +464,12 @@ public partial class PageLaunchLeft
                 showProgress = actualProgress; // 原来或处理后变得比实际进度高，直接回退
             if (isLaunched)
                 showProgress = 1d; // 如果已经完成了，就不卖关子了
+            if (isLaunched || ModLaunch.mcLaunchLoaderReal is not { State: ModBase.LoadState.Loading })
+                // 已经进入游戏或加载器已结束，收回标题栏进度条
+                ModMain.frmMain.HideTopProgress(FormMain.TopProgressSource.Launch);
+            else
+                ModMain.frmMain.SetTopProgress(showProgress, showProgress < 0.01d,
+                    FormMain.TopProgressSource.Launch);
             // 文本
             LabLaunchingTitle.Text = isLaunched ? Lang.Text("Launch.Status.Title.Launched") :
                 ModLaunch.currentLaunchOptions.SaveBatch is null ? Lang.Text("Launch.Status.Title.Launching") : Lang.Text("Launch.Status.Title.ExportingScript");
@@ -626,6 +635,7 @@ public partial class PageLaunchLeft
             ? Lang.Text("Launch.Status.Title.Launching")
             : Lang.Text("Launch.Status.Title.ExportingScript");
         LabLaunchingProgress.Text = Lang.Number(0d, "P2");
+        ModMain.frmMain.SetTopProgress(0d, true, FormMain.TopProgressSource.Launch);
         LabLaunchingProgress.Opacity = 1d;
         LabLaunchingDownload.Visibility = Visibility.Visible;
         LabLaunchingProgressLeft.Opacity = 0.6d;
@@ -673,6 +683,7 @@ public partial class PageLaunchLeft
     /// </summary>
     public void PageChangeToLogin()
     {
+        ModMain.frmMain.HideTopProgress(FormMain.TopProgressSource.Launch);
         if (PageGet(pageCurrent) is ILoginPage loginPage) loginPage.Reload();
         PanInput.IsHitTestVisible = false;
         PanLaunching.IsHitTestVisible = false;
@@ -1063,6 +1074,28 @@ public partial class PageLaunchLeft
     // 需要放在其中元素的后面，否则会因为它提前被加载而莫名其妙变成 Nothing
     public static List<ModLoader.LoaderTask<ModBase.EqualableList<string>, string>> skinLoaders = new()
         { skinMs, skinLegacy, skinAuth };
+
+    private void BtnAiSettings_Click(object sender, EventArgs e) => ModMain.frmMain?.ShowAiSettings();
+
+    private void BtnAiSend_Click(object sender, EventArgs e) => SendAiInput();
+
+    private void TxtAiInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter)
+            return;
+        e.Handled = true;
+        SendAiInput();
+    }
+
+    private void SendAiInput()
+    {
+        var message = TxtAiInput.Text?.Trim() ?? "";
+        if (message.Length == 0)
+            return;
+        TxtAiInput.Text = "";
+        ModMain.frmMain.ShowAiPage();
+        ModMain.frmMain.SendAiMessage(message);
+    }
 
     #endregion
 }

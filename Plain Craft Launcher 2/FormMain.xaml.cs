@@ -4,9 +4,11 @@ using System.Net;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using PCL.Core.App;
 using PCL.Core.Minecraft.Profile;
 using PCL.Core.App.IoC;
@@ -24,6 +26,14 @@ namespace PCL;
 
 public partial class FormMain
 {
+    private PageAI? _aiPage;
+    private MyPageLeft? _aiLeftPage;
+    // 标题栏进度条状态：进度条、标签栏共用同一块区域，必须由同一套状态机决定谁可见
+    private bool _topProgressActive;
+    private bool _topProgressIndeterminate;
+    private double _topProgressValue;
+    private TopProgressSource? _topProgressSource;
+    private bool _titleBarHovered;
     // 愚人节鼠标位置
     public MouseEventArgs lastMouseArg;
 
@@ -83,6 +93,7 @@ public partial class FormMain
         HintWrapper.OnShow += HintService.HintWrapper_OnShow;
         // 加载 UI
         InitializeComponent();
+        PanAiSettingsCard.CloseRequested += HideAiSettings;
         Opacity = 0d;
         try
         {
@@ -680,6 +691,25 @@ public partial class FormMain
         _titleSelectDragTarget = null;
     }
 
+    // 鼠标进入标题栏：即使正在显示进度条，也先把标签栏亮出来，保证随时能切换页面
+    private void PanTitle_MouseEnter(object sender, MouseEventArgs e) => UpdateTitleBarHover(true);
+
+    // 鼠标离开标题栏：若仍有任务在跑，恢复进度条显示
+    private void PanTitle_MouseLeave(object sender, MouseEventArgs e) => UpdateTitleBarHover(false);
+
+    // 窗口重新获得焦点、或鼠标在标题栏内移动时校正悬停状态，
+    // 避免窗口激活时指针已停在标题栏上却收不到 MouseEnter 而把标签栏一直藏起来
+    private void PanTitle_MouseMove(object sender, MouseEventArgs e) => UpdateTitleBarHover(true);
+
+    private void UpdateTitleBarHover(bool hovered)
+    {
+        if (_titleBarHovered == hovered)
+            return;
+        _titleBarHovered = hovered;
+        if (_topProgressActive)
+            ApplyTitleBarState();
+    }
+
     /// <summary>
     ///     按住顶部标签栏左右拖动时，切换到鼠标下方最近的标签。
     /// </summary>
@@ -827,6 +857,13 @@ public partial class FormMain
     {
         if (e.IsRepeat)
             return;
+        // AI 设置面板打开时，Esc 优先关闭它
+        if (e.Key == Key.Escape && PanAiSettings is { Visibility: Visibility.Visible })
+        {
+            HideAiSettings();
+            e.Handled = true;
+            return;
+        }
         // 调用弹窗：回车选择第一个，Esc 选择最后一个
         if (PanMsg.Children.Count > 0)
         {
@@ -928,7 +965,8 @@ public partial class FormMain
     private void FormMain_MouseDown(object sender, MouseButtonEventArgs e)
     {
         // 鼠标侧键返回上一级
-        if (ModMain.frmMain!.PanMsg.Children.Count > 0 || ModMain.WaitingMyMsgBox.Any())
+        if (ModMain.frmMain!.PanMsg.Children.Count > 0 || ModMain.WaitingMyMsgBox.Any() ||
+            (PanAiSettings is { Visibility: Visibility.Visible }))
             return; // 弹窗中（#5513）
         if (e.ChangedButton == MouseButton.XButton1 || e.ChangedButton == MouseButton.XButton2)
             TriggerPageBack();
@@ -949,6 +987,8 @@ public partial class FormMain
     // 切回窗口
     private void FormMain_Activated(object sender, EventArgs e)
     {
+        SetInactiveVisualState(false);
+        UpdateTitleBarHover(PanTitle is not null && PanTitle.IsMouseOver);
         try
         {
             if (Config.Download.Comp.ReadClipboard)
@@ -996,6 +1036,204 @@ public partial class FormMain
                 "切回窗口时出错",
                 ModBase.LogLevel.Feedback,
                 userSummary: Lang.Text("Main.Error.OperationFailed"));
+        }
+    }
+
+    private void FormMain_Deactivated(object sender, EventArgs e)
+    {
+        SetInactiveVisualState(true);
+    }
+
+    /// <summary>
+    ///     标题栏进度条的来源。下载任务与游戏启动共用一个进度条，
+    ///     只有产生当前进度的来源才能隐藏它，避免一方结束就误隐藏另一方的进度。
+    /// </summary>
+    public enum TopProgressSource
+    {
+        Loader,
+        Launch,
+        Other
+    }
+
+    /// <summary>
+    ///     当前是否真的在显示进度条（鼠标停在标题栏时会被标签栏临时替代）。
+    /// </summary>
+    public bool IsTopProgressVisible => _topProgressActive && !_titleBarHovered;
+
+    public void SetTopProgress(double progress, bool indeterminate = false,
+        TopProgressSource source = TopProgressSource.Other)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Invoke(() => SetTopProgress(progress, indeterminate, source));
+            return;
+        }
+
+        if (PanTitleProgress is null)
+            return;
+        // 游戏启动进度已经包含下载阶段，优先级更高，避免被同时进行的下载任务顶掉
+        if (_topProgressActive && _topProgressSource == TopProgressSource.Launch &&
+            source == TopProgressSource.Loader)
+            return;
+        var wasActive = _topProgressActive;
+        _topProgressActive = true;
+        _topProgressSource = source;
+        _topProgressValue = Math.Clamp(progress, 0d, 1d);
+        _topProgressIndeterminate = indeterminate;
+        // 已经显示进度条时只是数值变化，不能重复走 ApplyTitleBarState，
+        // 否则会不断中止标签栏正在播放的切页动画
+        if (wasActive)
+            UpdateProgressFill();
+        else
+            ApplyTitleBarState();
+    }
+
+    public void HideTopProgress(TopProgressSource source = TopProgressSource.Other)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Invoke(() => HideTopProgress(source));
+            return;
+        }
+
+        if (!_topProgressActive)
+            return;
+        // 进度条由先开始的来源占用时，其他来源的结束事件不能把它藏起来
+        if (_topProgressSource is not null && _topProgressSource != source)
+            return;
+        _topProgressActive = false;
+        _topProgressSource = null;
+        ApplyTitleBarState();
+    }
+
+    /// <summary>
+    ///     统一决定标题栏显示进度条还是标签栏（或子页面返回栏）。
+    ///     所有会改动这些控件可见性的入口都必须经过这里，避免进度条与标签栏同时出现。
+    /// </summary>
+    private void ApplyTitleBarState()
+    {
+        if (PanTitleProgress is null || PanTitleProgressTrack is null || PanTitleProgressFill is null ||
+            PanTitleMain is null || PanTitleInner is null) return;
+        // 进度层与页面标题动画操作同一批控件，这里统一接管，避免两边互相覆盖
+        ModAnimation.AniStop("FrmMain Titlebar FirstLayer");
+        ModAnimation.AniStop("FrmMain Titlebar SubLayer");
+        UpdateProgressFill();
+
+        // 鼠标在标题栏上时优先显示标签栏，移开后再恢复进度条
+        if (_topProgressActive && !_titleBarHovered)
+        {
+            PanTitleProgress.Visibility = Visibility.Visible;
+            PanTitleProgress.Opacity = 1d;
+            PanTitleMain.Visibility = Visibility.Collapsed;
+            PanTitleInner.Visibility = Visibility.Collapsed;
+            PanTitleMain.IsHitTestVisible = false;
+            PanTitleInner.IsHitTestVisible = false;
+            return;
+        }
+
+        PanTitleProgress.Visibility = Visibility.Collapsed;
+        PanTitleProgress.Opacity = 0d;
+        // 标题栏动画可能被进度条打断，先把透明度与位移还原到稳定状态
+        if (pageStack is { Count: > 0 })
+        {
+            PanTitleMain.Visibility = Visibility.Collapsed;
+            PanTitleMain.Opacity = 0d;
+            PanTitleMain.Margin = new Thickness(0d);
+            PanTitleMain.IsHitTestVisible = false;
+            PanTitleInner.Visibility = Visibility.Visible;
+            PanTitleInner.Opacity = 1d;
+            PanTitleInner.Margin = new Thickness(0d);
+            PanTitleInner.IsHitTestVisible = true;
+        }
+        else
+        {
+            PanTitleMain.Visibility = Visibility.Visible;
+            PanTitleMain.Opacity = 1d;
+            PanTitleMain.Margin = new Thickness(0d);
+            PanTitleMain.IsHitTestVisible = true;
+            PanTitleInner.Visibility = Visibility.Collapsed;
+            PanTitleInner.Opacity = 0d;
+            PanTitleInner.Margin = new Thickness(-16d, 0d, 0d, 0d);
+            PanTitleInner.IsHitTestVisible = false;
+        }
+    }
+
+    /// <summary>
+    ///     仅刷新进度条填充宽度，不改变标题栏的可见性状态。
+    /// </summary>
+    private void UpdateProgressFill()
+    {
+        if (PanTitleProgressTrack is null || PanTitleProgressFill is null)
+            return;
+        var trackWidth = PanTitleProgressTrack.ActualWidth > 0d ? PanTitleProgressTrack.ActualWidth : 230d;
+        PanTitleProgressFill.Width = _topProgressIndeterminate
+            ? Math.Max(32d, trackWidth * 0.35d)
+            : trackWidth * _topProgressValue;
+    }
+
+    /// <summary>
+    ///     切换到 AI 操控页面。
+    /// </summary>
+    public void ShowAiPage() => PageChange(PageType.AIOperation);
+
+    /// <summary>
+    ///     把主页面输入的内容交给 AI 页面发送。
+    /// </summary>
+    public void SendAiMessage(string message)
+    {
+        _aiPage ??= new PageAI();
+        _aiPage.SendMessageFromMain(message);
+    }
+
+    /// <summary>
+    ///     打开 AI 设置面板。面板直接叠加在主窗口内，完全复用主窗口的主题与材质。
+    /// </summary>
+    public void ShowAiSettings()
+    {
+        if (PanAiSettings is null || PanAiSettingsCard is null)
+            return;
+        PanAiSettingsCard.LoadFromConfig();
+        PanAiSettings.Visibility = Visibility.Visible;
+        PanAiSettings.Opacity = 0d;
+        ModAnimation.AniStart(ModAnimation.AaOpacity(PanAiSettings, 1d, 150), "FormMain AiSettings");
+        // 等布局完成后再聚焦，否则隐藏状态下切换可见时焦点会丢失
+        Dispatcher.BeginInvoke(new Action(PanAiSettingsCard.FocusInput), DispatcherPriority.Input);
+    }
+
+    public void HideAiSettings()
+    {
+        if (PanAiSettings is null || PanAiSettings.Visibility != Visibility.Visible)
+            return;
+        ModAnimation.AniStop("FormMain AiSettings");
+        PanAiSettings.Visibility = Visibility.Collapsed;
+    }
+
+    private void PanAiSettings_BackdropClick(object sender, MouseButtonEventArgs e)
+    {
+        // 只有点到遮罩本身才关闭，点卡片内部不关闭
+        if (!ReferenceEquals(e.OriginalSource, PanAiSettings))
+            return;
+        HideAiSettings();
+    }
+
+    private void SetInactiveVisualState(bool inactive)
+    {
+        if (RootLayout is null) return;
+
+        RootLayout.SetValue(TextElement.ForegroundProperty,
+            new SolidColorBrush(inactive ? Color.FromRgb(190, 197, 208) : Colors.White));
+
+        if (inactive)
+        {
+            BtnTitleClose.Background = new SolidColorBrush(Color.FromRgb(132, 138, 147));
+            BtnTitleMin.Background = new SolidColorBrush(Color.FromRgb(156, 162, 171));
+            BtnTitleZoom.Background = new SolidColorBrush(Color.FromRgb(178, 185, 194));
+        }
+        else
+        {
+            BtnTitleClose.Background = new SolidColorBrush(Color.FromRgb(255, 95, 87));
+            BtnTitleMin.Background = new SolidColorBrush(Color.FromRgb(254, 188, 46));
+            BtnTitleZoom.Background = new SolidColorBrush(Color.FromRgb(40, 200, 80));
         }
     }
 
@@ -1507,6 +1745,8 @@ public partial class FormMain
         /// </summary>
         Download = 1,
 
+        AIOperation = 13,
+
         /// <summary>
         ///     联机。
         /// </summary>
@@ -1970,13 +2210,17 @@ public partial class FormMain
             else if (pageStack.Any())
             {
                 // 子页面 → 另一个子页面，更新
-                ModAnimation.AniStart(
-                    new[]
-                    {
-                    ModAnimation.AaOpacity(LabTitleInner, -LabTitleInner.Opacity, 130),
-                    ModAnimation.AaCode(() => LabTitleInner.Text = pageName, after: true),
-                    ModAnimation.AaOpacity(LabTitleInner, 1d, 150, 30)
-                    }, "FrmMain Titlebar SubLayer");
+                if (IsTopProgressVisible)
+                    // 进度条正占据标题栏，跳过会改动标题栏的动画
+                    LabTitleInner.Text = pageName;
+                else
+                    ModAnimation.AniStart(
+                        new[]
+                        {
+                            ModAnimation.AaOpacity(LabTitleInner, -LabTitleInner.Opacity, 130),
+                            ModAnimation.AaCode(() => LabTitleInner.Text = pageName, after: true),
+                            ModAnimation.AaOpacity(LabTitleInner, 1d, 150, 30)
+                        }, "FrmMain Titlebar SubLayer");
                 if (pageStack.Contains(stack))
                     // 返回到更上层的子页面
                     while (pageStack.Contains(stack))
@@ -1988,21 +2232,25 @@ public partial class FormMain
             else
             {
                 // 主页面 → 子页面，进入
-                PanTitleInner.Visibility = Visibility.Visible;
-                PanTitleMain.IsHitTestVisible = false;
-                PanTitleInner.IsHitTestVisible = true;
                 PageNameRefresh(stack);
-                ModAnimation.AniStart(
-                    new[]
-                    {
-                    ModAnimation.AaOpacity(PanTitleMain, -PanTitleMain.Opacity, 150),
-                    ModAnimation.AaX(PanTitleMain, 12d - PanTitleMain.Margin.Left, 150,
-                        ease: new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak)),
-                    ModAnimation.AaOpacity(PanTitleInner, 1d - PanTitleInner.Opacity, 150, 200),
-                    ModAnimation.AaX(PanTitleInner, -PanTitleInner.Margin.Left, 350, 200,
-                        new ModAnimation.AniEaseOutBack()),
-                    ModAnimation.AaCode(() => PanTitleMain.Visibility = Visibility.Collapsed, after: true)
-                    }, "FrmMain Titlebar FirstLayer");
+                if (!IsTopProgressVisible)
+                {
+                    PanTitleInner.Visibility = Visibility.Visible;
+                    PanTitleMain.IsHitTestVisible = false;
+                    PanTitleInner.IsHitTestVisible = true;
+                    ModAnimation.AniStart(
+                        new[]
+                        {
+                            ModAnimation.AaOpacity(PanTitleMain, -PanTitleMain.Opacity, 150),
+                            ModAnimation.AaX(PanTitleMain, 12d - PanTitleMain.Margin.Left, 150,
+                                ease: new ModAnimation.AniEaseInFluent(ModAnimation.AniEasePower.Weak)),
+                            ModAnimation.AaOpacity(PanTitleInner, 1d - PanTitleInner.Opacity, 150, 200),
+                            ModAnimation.AaX(PanTitleInner, -PanTitleInner.Margin.Left, 350, 200,
+                                new ModAnimation.AniEaseOutBack()),
+                            ModAnimation.AaCode(() => PanTitleMain.Visibility = Visibility.Collapsed, after: true)
+                        }, "FrmMain Titlebar FirstLayer");
+                }
+
                 pageStack.Insert(0, pageCurrent);
             }
 
@@ -2028,6 +2276,13 @@ public partial class FormMain
                             subType = ModMain.frmDownloadLeft.pageID;
                         // PageGet 方法会在未设置 SubType 时指定默认值，并建立相关页面的实例
                         PageChangeAnim(ModMain.frmDownloadLeft, (FrameworkElement)ModMain.frmDownloadLeft.PageGet(subType));
+                        break;
+                    }
+                case PageType.AIOperation:
+                    {
+                        _aiPage ??= new PageAI();
+                        _aiLeftPage ??= new MyPageLeft();
+                        PageChangeAnim(_aiLeftPage, _aiPage);
                         break;
                     }
 
@@ -2135,6 +2390,9 @@ public partial class FormMain
         finally
         {
             ModAnimation.AniControlEnabled -= 1;
+            // 切换完成后让标题栏重新自洽：子页面/主页面状态可能刚被页面动画改动
+            if (IsTopProgressVisible)
+                ApplyTitleBarState();
         }
     }
 
@@ -2261,20 +2519,24 @@ public partial class FormMain
         if (pageStack.Any())
         {
             // 子页面 → 主页面，退出
-            PanTitleMain.Visibility = Visibility.Visible;
-            PanTitleMain.IsHitTestVisible = true;
-            PanTitleInner.IsHitTestVisible = false;
-            ModAnimation.AniStart(
-                new[]
-                {
-                    ModAnimation.AaOpacity(PanTitleInner, -PanTitleInner.Opacity, 150),
-                    ModAnimation.AaX(PanTitleInner, -18 - PanTitleInner.Margin.Left, 150,
-                        ease: new ModAnimation.AniEaseInFluent()),
-                    ModAnimation.AaOpacity(PanTitleMain, 1d - PanTitleMain.Opacity, 150, 200),
-                    ModAnimation.AaX(PanTitleMain, -PanTitleMain.Margin.Left, 350, 200,
-                        new ModAnimation.AniEaseOutBack(ModAnimation.AniEasePower.Weak)),
-                    ModAnimation.AaCode(() => PanTitleInner.Visibility = Visibility.Collapsed, after: true)
-                }, "FrmMain Titlebar FirstLayer");
+            if (!IsTopProgressVisible)
+            {
+                PanTitleMain.Visibility = Visibility.Visible;
+                PanTitleMain.IsHitTestVisible = true;
+                PanTitleInner.IsHitTestVisible = false;
+                ModAnimation.AniStart(
+                    new[]
+                    {
+                        ModAnimation.AaOpacity(PanTitleInner, -PanTitleInner.Opacity, 150),
+                        ModAnimation.AaX(PanTitleInner, -18 - PanTitleInner.Margin.Left, 150,
+                            ease: new ModAnimation.AniEaseInFluent()),
+                        ModAnimation.AaOpacity(PanTitleMain, 1d - PanTitleMain.Opacity, 150, 200),
+                        ModAnimation.AaX(PanTitleMain, -PanTitleMain.Margin.Left, 350, 200,
+                            new ModAnimation.AniEaseOutBack(ModAnimation.AniEasePower.Weak)),
+                        ModAnimation.AaCode(() => PanTitleInner.Visibility = Visibility.Collapsed, after: true)
+                    }, "FrmMain Titlebar FirstLayer");
+            }
+
             pageStack.Clear();
         }
         // 主页面 → 主页面，无事发生
