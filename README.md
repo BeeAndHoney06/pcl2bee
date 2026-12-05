@@ -4,10 +4,4 @@ pcl2bee
 **本次更新内容**: 改回了MacOS的红绿灯UI，新增了模仿MacOS Tahoe 26的液态玻璃UI，新增了可以下载ServerPack的功能(不稳定)
 
 **重要通知：**
-*伟大的HighPing64x已于**2026-11-8**被踢出项目合作者名单，他本人也表示不愿意继续为项目提供更新和任何开发。*
-
-**R.I.P**
-
-<img width="256" height="256" alt="b_b1c0c43391d79c1662f94a083a497fb4" src="https://github.com/user-attachments/assets/fde918e3-4641-4370-8a03-1417e421c89f" />
-
-*2026-2026*
+*HighPing64x 已于 **2026-11-8** 主动退出本项目，不再列入项目合作者名单，也不再参与本项目的开发与更新。*

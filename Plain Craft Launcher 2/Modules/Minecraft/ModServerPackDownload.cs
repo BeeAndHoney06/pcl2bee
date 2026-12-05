@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
@@ -63,10 +64,15 @@ public static class ModServerPackDownload
 
     #region 网络
 
-    private static JsonNode FetchJson(string url, int timeout = 20000)
+    /// <summary>
+    ///     拉取一个 JSON 对象。
+    ///     CurseForge 官方 API 需要 API Key，直接请求会返回 403，
+    ///     所以统一走启动器的 DlModRequest：它会按设置自动切换到 mcimirror 镜像并重试。
+    ///     注意：DlModRequest 本身不接受超时参数，原来这里的形参 timeout 从头到尾没被用过，
+    ///     属于「看起来能设、实际无效」的坑，已删除，避免调用方误以为能控制超时。
+    /// </summary>
+    private static JsonNode FetchJson(string url)
     {
-        // CurseForge 官方 API 需要 API Key，直接请求会返回 403。
-        // 统一走启动器的 DlModRequest：它会按设置自动切换到 mcimirror 镜像并重试。
         return ModDownload.DlModRequest<JsonObject>(url);
     }
 
@@ -139,9 +145,18 @@ public static class ModServerPackDownload
         return "";
     }
 
+    /// <summary>
+    ///     解析 CurseForge / Modrinth 返回的 ISO-8601 时间戳（如 2024-05-01T12:34:56Z）。
+    ///     必须固定用 InvariantCulture + RoundtripKind：这两个接口返回的都是 UTC 的 ISO 时间，
+    ///     而 DateTime.TryParse(string, out _) 走的是当前系统文化 ——
+    ///     在泰语（默认佛历）下年份会算成 2567，部分文化还会直接解析失败退化成
+    ///     DateTime.MinValue，导致文件列表按 ReleaseDate 排序的顺序错乱。
+    /// </summary>
     private static DateTime ParseDate(string text)
     {
-        return DateTime.TryParse(text, out var date) ? date : DateTime.MinValue;
+        return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var date)
+            ? date
+            : DateTime.MinValue;
     }
 
     #endregion
