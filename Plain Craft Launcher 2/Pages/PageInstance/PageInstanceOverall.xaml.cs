@@ -781,6 +781,7 @@ public partial class PageInstanceOverall
                     {
                         FileSystem.DeleteDirectory(instancePath, UIOption.OnlyErrorDialogs,
                             RecycleOption.SendToRecycleBin);
+                        ModSystemSound.PlayTrash();
                         HintService.Hint(Lang.Text("Instance.Overall.Delete.RecycleBinSuccess", instanceName),
                             HintType.Success);
                     }

@@ -577,6 +577,7 @@ public partial class PageSelectRight
                     {
                         FileSystem.DeleteDirectory(mcInstance.PathInstance, UIOption.AllDialogs,
                             RecycleOption.SendToRecycleBin);
+                        ModSystemSound.PlayTrash();
                         HintService.Hint(Lang.Text("Select.Instance.Delete.RecycleBinSuccess", mcInstance.Name),
                             HintType.Success);
                     }

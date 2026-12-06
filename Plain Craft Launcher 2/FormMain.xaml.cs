@@ -4,6 +4,7 @@ using System.Net;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -140,6 +141,8 @@ public partial class FormMain
         PanMainRight.Child = ModMain.frmLaunchRight;
         pageRight = ModMain.frmLaunchRight;
         ModMain.frmLaunchRight.PageState = MyPageRight.PageStates.ContentStay;
+        // 启动页的个性化内容（头像、启动按钮、AI 输入框）需要在整窗居中显示
+        SetLaunchLayout(true);
         // 调试模式提醒
         if (ModBase.modeDebug)
             HintService.Hint(Lang.Text("Main.DebugMode.Hint"));
@@ -1222,6 +1225,7 @@ public partial class FormMain
 
         RootLayout.SetValue(TextElement.ForegroundProperty,
             new SolidColorBrush(inactive ? Color.FromRgb(190, 197, 208) : Colors.White));
+        SetTextForegroundState(RootLayout, inactive);
 
         if (inactive)
         {
@@ -1235,6 +1239,54 @@ public partial class FormMain
             BtnTitleMin.Background = new SolidColorBrush(Color.FromRgb(254, 188, 46));
             BtnTitleZoom.Background = new SolidColorBrush(Color.FromRgb(40, 200, 80));
         }
+    }
+
+    private readonly Dictionary<DependencyObject, (Brush? Foreground, bool HadLocalValue)> _textForegrounds = new();
+
+    /// <summary>
+    ///     处理显式设置了 Foreground 的文字控件，避免它们绕过 RootLayout 的继承颜色。
+    /// </summary>
+    private void SetTextForegroundState(DependencyObject parent, bool inactive)
+    {
+        foreach (var child in GetVisualChildren(parent))
+        {
+            if (child is TextBlock textBlock)
+            {
+                SetTextForeground(textBlock, TextBlock.ForegroundProperty, textBlock.Foreground, inactive,
+                    value => textBlock.Foreground = value);
+            }
+            else if (child is Control control &&
+                     (control is TextBoxBase or PasswordBox or Label))
+                SetTextForeground(control, Control.ForegroundProperty, control.Foreground, inactive,
+                    value => control.Foreground = value);
+
+            SetTextForegroundState(child, inactive);
+        }
+    }
+
+    private void SetTextForeground(DependencyObject element, DependencyProperty property, Brush? currentForeground,
+        bool inactive, Action<Brush> setForeground)
+    {
+        if (inactive)
+        {
+            if (!_textForegrounds.ContainsKey(element))
+                _textForegrounds[element] = (currentForeground?.Clone(),
+                    element.ReadLocalValue(property) != DependencyProperty.UnsetValue);
+            setForeground(new SolidColorBrush(Color.FromRgb(190, 197, 208)));
+        }
+        else if (_textForegrounds.Remove(element, out var saved))
+        {
+            if (saved.HadLocalValue && saved.Foreground is not null)
+                setForeground(saved.Foreground);
+            else
+                element.ClearValue(property);
+        }
+    }
+
+    private static IEnumerable<DependencyObject> GetVisualChildren(DependencyObject parent)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            yield return VisualTreeHelper.GetChild(parent, i);
     }
 
     private IDataObject _HandleDrag_PrevData;
@@ -2396,6 +2448,27 @@ public partial class FormMain
         }
     }
 
+    /// <summary>
+    ///     是否正在使用启动页的整窗居中布局。
+    /// </summary>
+    private bool _isLaunchLayout;
+
+    /// <summary>
+    ///     切换启动页的整窗居中布局。
+    ///     启用时左栏横跨两列占满整个窗口，并隐藏左侧背景条与右栏，
+    ///     由 PageLaunchLeft 自身（固定宽度）在整窗中水平居中；
+    ///     其它页面则恢复到左栏第 0 列、右侧内容第 1 列的常规分栏。
+    /// </summary>
+    private void SetLaunchLayout(bool enabled)
+    {
+        if (_isLaunchLayout == enabled)
+            return;
+        _isLaunchLayout = enabled;
+        Grid.SetColumnSpan(PanMainLeftHost, enabled ? 2 : 1);
+        PanMainRightHost.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+        PanLeft.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     private void PageChangeAnim(FrameworkElement targetLeft, FrameworkElement targetRight)
     {
         ModAnimation.AniStop("FrmMain LeftChange");
@@ -2427,6 +2500,8 @@ public partial class FormMain
                 PanMainLeft.Child = pageLeft;
                 pageLeft.Opacity = 0d;
                 PanMainLeft.Background = null;
+                // 启动页需要整窗居中显示，其它页面恢复正常左右分栏
+                SetLaunchLayout(pageLeft is PageLaunchLeft);
                 ModAnimation.AniControlEnabled -= 1;
                 ModBase.RunInUi(() => PanMainLeft_Resize(PanMainLeft.ActualWidth), true);
             }, 110),
@@ -2552,6 +2627,9 @@ public partial class FormMain
 
     private void PanMainLeft_Resize(double newWidth)
     {
+        if (_isLaunchLayout)
+            // 启动页使用整窗布局，左侧背景条处于隐藏状态，保持其原宽度，切回其它页面时可直接显示
+            return;
         var delta = newWidth - RectLeftBackground.Width;
         if (Math.Abs(delta) > 0.1d && ModAnimation.AniControlEnabled == 0)
         {

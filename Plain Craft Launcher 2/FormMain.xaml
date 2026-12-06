@@ -295,12 +295,12 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="1*" />
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="1" Grid.IsSharedSizeScope="True" UseLayoutRounding="True"
+                    <Border x:Name="PanMainRightHost" Grid.Column="1" Grid.IsSharedSizeScope="True" UseLayoutRounding="True"
                             SnapsToDevicePixels="True">
                         <Border x:Name="PanMainRight" RenderOptions.BitmapScalingMode="NearestNeighbor"
                                 UseLayoutRounding="False" SnapsToDevicePixels="False" />
                     </Border>
-                    <Border Grid.Column="0" Grid.IsSharedSizeScope="True" UseLayoutRounding="True"
+                    <Border x:Name="PanMainLeftHost" Grid.Column="0" Grid.IsSharedSizeScope="True" UseLayoutRounding="True"
                             SnapsToDevicePixels="True">
                         <Border x:Name="PanMainLeft" RenderOptions.BitmapScalingMode="NearestNeighbor"
                                 SizeChanged="PanMainLeft_SizeChanged"

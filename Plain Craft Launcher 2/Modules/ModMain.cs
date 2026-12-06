@@ -784,6 +784,9 @@ public static class ModMain
     public static void MsgBoxWrapper_OnShow(string message, string caption, ICollection<MsgBoxButtonInfo> buttons,
         MsgBoxTheme theme, bool block, ref int result)
     {
+        if (theme is MsgBoxTheme.Warning or MsgBoxTheme.Error)
+            ModSystemSound.PlayWarning();
+
         var btnText1 = buttons.Count < 1 ? GetDefaultConfirmText() : buttons.ElementAt(0).Context;
         var btnAct1 = (Action)(buttons.Count < 1 ? (object)null : buttons.ElementAt(0).OnClick);
         var btnText2 = buttons.Count < 2 ? GetDefaultCancelText() : buttons.ElementAt(1).Context;
