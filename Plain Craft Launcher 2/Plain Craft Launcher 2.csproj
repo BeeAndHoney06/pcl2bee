@@ -1,45 +1,69 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
     <PropertyGroup>
         <Nullable>enable</Nullable>
         <TargetFramework>net10.0-windows</TargetFramework>
         <OutputType>WinExe</OutputType>
+
+        <!-- ✅ 修复 NETSDK1067：强制开启 AppHost -->
+        <UseAppHost>true</UseAppHost>
+
         <RootNamespace>PCL</RootNamespace>
         <MyType>Custom</MyType>
         <IsWebBootstrapper>false</IsWebBootstrapper>
         <StartupObject>PCL.Program</StartupObject>
+
         <PublishUrl>publish\</PublishUrl>
+
+        <!-- ✅ 单文件始终开启 -->
         <PublishSingleFile>true</PublishSingleFile>
-        <!-- 单文件压缩仅在自包含发布时受 .NET SDK 支持（否则报 NETSDK1176），框架依赖发布保持不压缩 -->
+
+        <!-- ✅ 自包含时才压缩 -->
         <EnableCompressionInSingleFile Condition="'$(SelfContained)' == 'true'">true</EnableCompressionInSingleFile>
+
+        <!-- ✅ 原生库打包进单文件（PCL2 必须） -->
         <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-        <RuntimeIdentifier Condition="'$(Platform)' == 'x64'">win-x64</RuntimeIdentifier>
+
+        <!-- ✅ 修复 NETSDK1097 / 1067：AnyCPU 强制走 win-x64 -->
+        <RuntimeIdentifier Condition="'$(Platform)' == 'AnyCPU' or '$(Platform)' == 'x64'">win-x64</RuntimeIdentifier>
         <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+
         <EnableWindowsTargeting>true</EnableWindowsTargeting>
         <MapFileExtensions>true</MapFileExtensions>
         <TargetCulture>zh-CN</TargetCulture>
         <UseApplicationTrust>false</UseApplicationTrust>
         <BootstrapperEnabled>true</BootstrapperEnabled>
+
         <LangVersion>14</LangVersion>
         <UseWPF>true</UseWPF>
+
         <Configurations>Beta;Debug;Release;CI</Configurations>
         <Platforms>AnyCPU;x64;ARM64</Platforms>
+
         <ImplicitUsings>enable</ImplicitUsings>
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <ApplicationIcon>Images\icon.ico</ApplicationIcon>
+
         <AssemblyTitle>PCL2 Bee Edition</AssemblyTitle>
-        <Description>Minecraft 启动器 (作者: 龙腾猫跃; PCL2 Bee Edition)</Description>
+        <Description>Minecraft 启动器 (作者: BeeAndHoeny06; PCL2 Bee Edition)</Description>
         <Product>PCL2 Bee Edition</Product>
-        <Copyright>Copyright © 龙腾猫跃 2016. All Rights Reserved.</Copyright>
-        <!-- 版本号自动取自 metadata.json 的 version.base（追加 .0 作为修订位），发版只需改 metadata.json -->
+        <Copyright>Copyright © Cherry Group Minecraft BeeMC Com 2023-2026. All Rights Reserved.</Copyright>
+
+        <!-- ✅ 版本号由 metadata.json 控制 -->
         <AssemblyVersion>1.0.0.0</AssemblyVersion>
         <FileVersion>1.0.0.0</FileVersion>
+
         <NoWarn>
             41999;42016;42017;42018;42019;42020;42021;42022;42032;42036;42314;
             VSTHRD002;VSTHRD003;VSTHRD110;VSTHRD200
         </NoWarn>
+
         <DefaultItemExcludes>$(DefaultItemExcludes);$(ProjectDir)**\*.vb</DefaultItemExcludes>
         <CETCompat>false</CETCompat>
     </PropertyGroup>
+
+    <!-- ================= 配置 ================= -->
+
     <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
         <OutputPath>bin\Debug\</OutputPath>
         <DebugSymbols>true</DebugSymbols>
@@ -47,6 +71,7 @@
         <Optimize>false</Optimize>
         <DefineConstants>TRACE;DEBUG</DefineConstants>
     </PropertyGroup>
+
     <PropertyGroup Condition="'$(Configuration)' == 'CI' Or '$(Configuration)' == 'DebugCI'">
         <OutputPath>bin\CI\</OutputPath>
         <DebugSymbols>true</DebugSymbols>
@@ -54,6 +79,7 @@
         <Optimize>false</Optimize>
         <DefineConstants>TRACE;DEBUGCI</DefineConstants>
     </PropertyGroup>
+
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <OutputPath>bin\Release\</OutputPath>
         <DebugSymbols>false</DebugSymbols>
@@ -61,6 +87,7 @@
         <Optimize>true</Optimize>
         <DefineConstants>RELEASE</DefineConstants>
     </PropertyGroup>
+
     <PropertyGroup Condition="'$(Configuration)' == 'Beta'">
         <OutputPath>bin\Beta\</OutputPath>
         <DebugSymbols>false</DebugSymbols>
@@ -68,6 +95,9 @@
         <Optimize>true</Optimize>
         <DefineConstants>BETA</DefineConstants>
     </PropertyGroup>
+
+    <!-- ================= 包引用 ================= -->
+
     <ItemGroup>
         <PackageReference Include="Dapper" Version="2.1.79" />
         <PackageReference Include="DotNet.Glob" Version="3.1.3" />
@@ -77,16 +107,19 @@
         <PackageReference Include="NAudio" Version="2.3.0" />
         <PackageReference Include="protobuf-net" Version="3.2.56" />
         <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.3" />
-        <PackageReference Include="System.Net.Http" Version="4.3.4" />
-        <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
     </ItemGroup>
+
+    <!-- ✅ 已移除 .NET 10 内置的旧 NuGet 包 -->
+
     <ItemGroup>
         <ProjectReference Include="..\PCL.Core\PCL.Core.csproj" />
     </ItemGroup>
+
     <ItemGroup>
         <Using Include="System.Text.Json" />
         <Using Include="System.Text.Json.Nodes" />
     </ItemGroup>
+
     <ItemGroup>
         <Import Include="System.IO" />
         <Import Include="System.Net" />
@@ -101,7 +134,9 @@
         <Import Include="System.Windows.Media" />
         <Import Include="System.Windows.Media.Imaging" />
     </ItemGroup>
-    <!-- 信不过巨硬的智障代码，手动包含需要的文件 -->
+
+    <!-- ================= 文件包含 ================= -->
+
     <PropertyGroup>
         <EnableDefaultItems>false</EnableDefaultItems>
         <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
@@ -110,6 +145,7 @@
         <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
         <EnableDefaultPageItems>false</EnableDefaultPageItems>
     </PropertyGroup>
+
     <ItemGroup>
         <Compile Include="**\*.cs" Exclude="bin\**;obj\**;publish\**" />
         <ApplicationDefinition Include="Application.xaml" Condition="Exists('Application.xaml')" />
@@ -120,22 +156,36 @@
         <Content Include="Resources\Sounds\**" CopyToOutputDirectory="PreserveNewest" />
         <EmbeddedResource Include="metadata.json" />
     </ItemGroup>
+
     <ItemGroup>
         <Content Include="LICENCE" />
     </ItemGroup>
-  <!-- 从 metadata.json 读取版本号，自动生成 AssemblyVersion/FileVersion（发版只改 metadata.json） -->
-  <Target Name="ReadVersionFromMetadata" BeforeTargets="PrepareForBuild">
-    <PropertyGroup>
-      <MetaBase>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText("$(MSBuildProjectDirectory)\metadata.json")), '&quot;base&quot;\s*:\s*&quot;([^&quot;]+)&quot;').Groups[1].Value)</MetaBase>
-      <MetaCode>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText("$(MSBuildProjectDirectory)\metadata.json")), '&quot;code&quot;\s*:\s*(\d+)').Groups[1].Value)</MetaCode>
-    </PropertyGroup>
-    <PropertyGroup Condition="'$(MetaBase)' != ''">
-      <AssemblyVersion>$(MetaBase).0</AssemblyVersion>
-      <FileVersion>$(MetaBase).0</FileVersion>
-      <InformationalVersion>$(MetaBase)+$(MetaCode)</InformationalVersion>
-      <Version>$(MetaBase)</Version>
-      <PackageVersion>$(MetaBase)</PackageVersion>
-    </PropertyGroup>
-    <Message Importance="high" Text="元数据版本: base=$(MetaBase) code=$(MetaCode) → AssemblyVersion=$(AssemblyVersion)" />
-  </Target>
+
+    <!-- ================= 自动版本号 ================= -->
+
+    <Target Name="ReadVersionFromMetadata" BeforeTargets="PrepareForBuild">
+        <PropertyGroup>
+            <MetaBase>$([System.Text.RegularExpressions.Regex]::Match(
+                $([System.IO.File]::ReadAllText("$(MSBuildProjectDirectory)\metadata.json")),
+                '&quot;base&quot;\s*:\s*&quot;([^&quot;]+)&quot;'
+                ).Groups[1].Value)</MetaBase>
+
+            <MetaCode>$([System.Text.RegularExpressions.Regex]::Match(
+                $([System.IO.File]::ReadAllText("$(MSBuildProjectDirectory)\metadata.json")),
+                '&quot;code&quot;\s*:\s*(\d+)'
+                ).Groups[1].Value)</MetaCode>
+        </PropertyGroup>
+
+        <PropertyGroup Condition="'$(MetaBase)' != ''">
+            <AssemblyVersion>$(MetaBase).0</AssemblyVersion>
+            <FileVersion>$(MetaBase).0</FileVersion>
+            <InformationalVersion>$(MetaBase)+$(MetaCode)</InformationalVersion>
+            <Version>$(MetaBase)</Version>
+            <PackageVersion>$(MetaBase)</PackageVersion>
+        </PropertyGroup>
+
+        <Message Importance="high"
+                 Text="元数据版本: base=$(MetaBase) code=$(MetaCode) → AssemblyVersion=$(AssemblyVersion)" />
+    </Target>
+
 </Project>
