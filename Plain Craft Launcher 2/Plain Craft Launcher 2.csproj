@@ -155,11 +155,11 @@
         <Resource Include="Resources\**" Exclude="Resources\Sounds\**" />
         <Content Include="Resources\Sounds\**" CopyToOutputDirectory="PreserveNewest" />
         <EmbeddedResource Include="metadata.json" />
+        <EmbeddedResource Include="devinfo.json" LogicalName="PCL.devinfo.json" />
     </ItemGroup>
 
     <ItemGroup>
         <Content Include="LICENCE" />
-        <Content Include="devinfo.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     </ItemGroup>
 
     <!-- ================= 自动版本号 ================= -->

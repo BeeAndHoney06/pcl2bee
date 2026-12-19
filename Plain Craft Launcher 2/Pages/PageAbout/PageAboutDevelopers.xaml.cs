@@ -25,8 +25,9 @@ public partial class PageAboutDevelopers
         HintStatus.Visibility = Visibility.Collapsed;
         try
         {
-            var path = Path.Combine(AppContext.BaseDirectory, "devinfo.json");
-            using var document = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions
+            using var stream = typeof(PageAboutDevelopers).Assembly.GetManifestResourceStream("PCL.devinfo.json")
+                ?? throw new FileNotFoundException("找不到内嵌开发者名单资源 PCL.devinfo.json");
+            using var document = JsonDocument.Parse(stream, new JsonDocumentOptions
             {
                 AllowTrailingCommas = true,
                 CommentHandling = JsonCommentHandling.Skip
@@ -48,7 +49,7 @@ public partial class PageAboutDevelopers
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException
                                    or InvalidOperationException or KeyNotFoundException)
         {
-            ModBase.Log(ex, "[About] 无法读取开发者名单 devinfo.json", ModBase.LogLevel.Debug);
+            ModBase.Log(ex, "[About] 无法读取内嵌开发者名单 devinfo.json", ModBase.LogLevel.Debug);
             ShowStatus("About.Developers.Error");
         }
     }
