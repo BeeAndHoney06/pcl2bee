@@ -1902,6 +1902,8 @@ public partial class FormMain
         AboutUpdate = 1,
         AboutLicense = 2,
         AboutSponsor = 3,
+        AboutDevelopers = 4,
+        AboutRainyun = 5,
 
 
         VersionOverall = 0,
@@ -2456,7 +2458,7 @@ public partial class FormMain
     /// <summary>
     ///     切换启动页的整窗居中布局。
     ///     启用时左栏横跨两列占满整个窗口，并隐藏左侧背景条与右栏，
-    ///     由 PageLaunchLeft 自身（固定宽度）在整窗中水平居中；
+    ///     PageLaunchLeft 随窗口拉伸，内部启动控件保持定宽居中，AI 输入框自适应宽度；
     ///     其它页面则恢复到左栏第 0 列、右侧内容第 1 列的常规分栏。
     /// </summary>
     private void SetLaunchLayout(bool enabled)

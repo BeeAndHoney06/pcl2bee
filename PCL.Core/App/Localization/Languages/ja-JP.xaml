@@ -4031,4 +4031,11 @@
     <sys:String x:Key="AI.Page.Title">AI 操作</sys:String>
     <sys:String x:Key="AI.Page.Description">AI と会話して、ランチャーの操作を手伝ってもらいましょう</sys:String>
     <sys:String x:Key="AI.Page.Welcome">下の入力欄に質問を入力すると、AI がランチャーの操作を手伝います。</sys:String>
+    <sys:String x:Key="About.Left.Developers">開発者一覧</sys:String>
+    <sys:String x:Key="About.Developers.Description">開発者の皆様に感謝します。一覧はアプリのディレクトリ内の devinfo.json から読み込まれます。編集後にこのページを開き直すと更新されます。</sys:String>
+    <sys:String x:Key="About.Developers.Bilibili">Bilibili プロフィール</sys:String>
+    <sys:String x:Key="About.Developers.GitHub">GitHub プロフィール</sys:String>
+    <sys:String x:Key="About.Developers.Website">個人サイト</sys:String>
+    <sys:String x:Key="About.Developers.Empty">開発者が未設定です。devinfo.json に名前と紹介文を追加してください。</sys:String>
+    <sys:String x:Key="About.Developers.Error">開発者一覧を読み込めません。アプリのディレクトリに devinfo.json が存在し、JSON 形式が正しいか確認してください。</sys:String>
 </ResourceDictionary>

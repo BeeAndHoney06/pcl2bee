@@ -4090,4 +4090,11 @@
     <sys:String x:Key="AI.Page.Title">AI Control</sys:String>
     <sys:String x:Key="AI.Page.Description">Chat with AI and let it operate the launcher for you</sys:String>
     <sys:String x:Key="AI.Page.Welcome">Type your question below and AI will help you operate the launcher.</sys:String>
+    <sys:String x:Key="About.Left.Developers">Developers</sys:String>
+    <sys:String x:Key="About.Developers.Description">Thanks to our developers. This list is loaded from devinfo.json in the application directory. Reopen this page after editing to refresh it.</sys:String>
+    <sys:String x:Key="About.Developers.Bilibili">Bilibili profile</sys:String>
+    <sys:String x:Key="About.Developers.GitHub">GitHub profile</sys:String>
+    <sys:String x:Key="About.Developers.Website">Personal website</sys:String>
+    <sys:String x:Key="About.Developers.Empty">No developers configured. Add names and descriptions to devinfo.json.</sys:String>
+    <sys:String x:Key="About.Developers.Error">Unable to load developers. Check that devinfo.json exists in the application directory and contains valid JSON.</sys:String>
 </ResourceDictionary>

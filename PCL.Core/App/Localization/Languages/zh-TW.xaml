@@ -4029,4 +4029,11 @@
     <sys:String x:Key="AI.Page.Title">AI 操控</sys:String>
     <sys:String x:Key="AI.Page.Description">與 AI 對話，讓它幫你完成啟動器的操作</sys:String>
     <sys:String x:Key="AI.Page.Welcome">在下方輸入你的問題，AI 會協助你完成啟動器的操作。</sys:String>
+    <sys:String x:Key="About.Left.Developers">開發者名單</sys:String>
+    <sys:String x:Key="About.Developers.Description">感謝參與開發的夥伴。名單從程式目錄中的 devinfo.json 讀取，修改後重新進入此頁即可更新。</sys:String>
+    <sys:String x:Key="About.Developers.Bilibili">Bilibili 主頁</sys:String>
+    <sys:String x:Key="About.Developers.GitHub">GitHub 主頁</sys:String>
+    <sys:String x:Key="About.Developers.Website">個人網站</sys:String>
+    <sys:String x:Key="About.Developers.Empty">尚未設定開發者，請在 devinfo.json 中新增姓名和簡介。</sys:String>
+    <sys:String x:Key="About.Developers.Error">無法讀取開發者名單。請檢查程式目錄中的 devinfo.json 是否存在且格式正確。</sys:String>
 </ResourceDictionary>

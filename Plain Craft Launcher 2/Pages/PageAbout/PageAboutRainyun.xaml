@@ -1,0 +1,40 @@
+<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PCL"
+    x:Class="PCL.PageAboutRainyun"
+    PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer x:Name="PanBack" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,10,0,10">
+            <local:MyCard Margin="25,15,25,15" Title="雨云推广">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock Text="雨云｜稳定 · 简单 · 极致性价比的云计算平台"
+                               FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Margin="0,16,0,0" FontSize="14" TextWrapping="Wrap"
+                               Text="雨云致力于为开发者、创业者与企业提供高效、可靠的云基础设施服务。" />
+                    <TextBlock Margin="0,12,0,0" FontSize="14" TextWrapping="Wrap"
+                               Text="覆盖国内外主流节点，提供高性能云服务器、弹性公网 IP、安全防护与全天候技术支持。" />
+                    <TextBlock Margin="0,20,0,0" FontSize="15" FontWeight="SemiBold" Text="为什么选择雨云：" />
+                    <TextBlock Margin="0,12,0,0" FontSize="14" TextWrapping="Wrap"
+                               Text="⚡ 极速部署：分钟级交付，业务即刻上线" />
+                    <TextBlock Margin="0,10,0,0" FontSize="14" TextWrapping="Wrap"
+                               Text="🌍 全球节点：国内 + 海外多点覆盖，就近接入" />
+                    <TextBlock Margin="0,10,0,0" FontSize="14" TextWrapping="Wrap"
+                               Text="💰 透明计费：按量 / 包月灵活切换，拒绝隐形消费" />
+                    <TextBlock Margin="0,10,0,0" FontSize="14" TextWrapping="Wrap"
+                               Text="🛡️ 安全可靠：多层防护 + 自动备份，守护你的每一份数据" />
+                    <TextBlock Margin="0,10,0,0" FontSize="14" TextWrapping="Wrap"
+                               Text="🧩 开放生态：API / Terraform / 自定义镜像，自动化触手可及" />
+                    <TextBlock Margin="0,20,0,0" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Text="雨云，让云计算回归简单。" />
+                    <TextBlock Margin="0,10,0,0" FontSize="14" TextWrapping="Wrap"
+                               Text="从今天开始，专注业务，不再为基础设施焦虑。" />
+                    <WrapPanel ItemHeight="35" Margin="0,20,0,0">
+                        <local:MyButton x:Name="BtnRainyun" MinWidth="150" ColorType="Highlight"
+                                        Text="前往雨云官网" Click="BtnRainyun_Click" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

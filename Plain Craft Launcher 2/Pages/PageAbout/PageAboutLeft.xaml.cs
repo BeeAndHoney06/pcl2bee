@@ -26,6 +26,10 @@ public partial class PageAboutLeft
     {
         switch (id)
         {
+            case FormMain.PageSubType.AboutRainyun:
+                return ModMain.frmAboutRainyun ??= new PageAboutRainyun();
+            case FormMain.PageSubType.AboutDevelopers:
+                return ModMain.frmAboutDevelopers ??= new PageAboutDevelopers();
             case FormMain.PageSubType.AboutUpdate:
                 return ModMain.frmAboutUpdate ??= new PageAboutUpdate();
             case FormMain.PageSubType.AboutSponsor:

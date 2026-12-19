@@ -26,6 +26,14 @@
                               Check="PageCheck" Height="36" VerticalAlignment="Top"
                               MinPaddingRight="35"
                               Title="{DynamicResource About.Left.Sponsor}" LogoScale="0.95" SvgIcon="lucide/heart" />
+            <local:MyListItem x:Name="ItemDevelopers" IsScaleAnimationEnabled="False" Type="RadioBox" Tag="4"
+                              Check="PageCheck" Height="36" VerticalAlignment="Top"
+                              MinPaddingRight="35"
+                              Title="{DynamicResource About.Left.Developers}" LogoScale="1" SvgIcon="lucide/wrench" />
+            <local:MyListItem x:Name="ItemRainyun" IsScaleAnimationEnabled="False" Type="RadioBox" Tag="5"
+                              Check="PageCheck" Height="36" VerticalAlignment="Top"
+                              MinPaddingRight="35"
+                              Title="雨云推广" LogoScale="1" SvgIcon="lucide/cloud" />
         </StackPanel>
     </local:MyScrollViewer>
 </local:MyPageLeft>

@@ -4032,4 +4032,11 @@
     <sys:String x:Key="AI.Page.Title">Contrôle IA</sys:String>
     <sys:String x:Key="AI.Page.Description">Discutez avec l'IA et laissez-la piloter le lanceur</sys:String>
     <sys:String x:Key="AI.Page.Welcome">Saisissez votre question ci-dessous : l'IA vous aidera à utiliser le lanceur.</sys:String>
+    <sys:String x:Key="About.Left.Developers">Développeurs</sys:String>
+    <sys:String x:Key="About.Developers.Description">Merci à nos développeurs. La liste est chargée depuis devinfo.json dans le dossier de l’application. Rouvrez cette page après modification pour l’actualiser.</sys:String>
+    <sys:String x:Key="About.Developers.Bilibili">Profil Bilibili</sys:String>
+    <sys:String x:Key="About.Developers.GitHub">Profil GitHub</sys:String>
+    <sys:String x:Key="About.Developers.Website">Site personnel</sys:String>
+    <sys:String x:Key="About.Developers.Empty">Aucun développeur configuré. Ajoutez des noms et des descriptions dans devinfo.json.</sys:String>
+    <sys:String x:Key="About.Developers.Error">Impossible de charger la liste. Vérifiez que devinfo.json existe dans le dossier de l’application et contient du JSON valide.</sys:String>
 </ResourceDictionary>

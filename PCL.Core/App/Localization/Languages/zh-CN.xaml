@@ -4087,4 +4087,11 @@
     <sys:String x:Key="AI.Page.Title">AI 操控</sys:String>
     <sys:String x:Key="AI.Page.Description">与 AI 对话，让它帮你完成启动器的操作</sys:String>
     <sys:String x:Key="AI.Page.Welcome">在下方输入你的问题，AI 会协助你完成启动器的操作。</sys:String>
+    <sys:String x:Key="About.Left.Developers">开发者名单</sys:String>
+    <sys:String x:Key="About.Developers.Description">感谢参与开发的伙伴。名单从程序目录中的 devinfo.json 读取，修改后重新进入此页即可刷新。</sys:String>
+    <sys:String x:Key="About.Developers.Bilibili">Bilibili 主页</sys:String>
+    <sys:String x:Key="About.Developers.GitHub">GitHub 主页</sys:String>
+    <sys:String x:Key="About.Developers.Website">个人网站</sys:String>
+    <sys:String x:Key="About.Developers.Empty">尚未配置开发者，请在 devinfo.json 中添加姓名和简介。</sys:String>
+    <sys:String x:Key="About.Developers.Error">无法读取开发者名单。请检查程序目录中的 devinfo.json 是否存在且格式正确。</sys:String>
 </ResourceDictionary>

@@ -189,10 +189,10 @@
                     </StackPanel>
                     <local:MyIconButton x:Name="BtnTitleHelp" Grid.Column="2" HorizontalAlignment="Right" Height="28" VerticalAlignment="Center" Width="28" Margin="0,0,12,0" Theme="White" Visibility="Collapsed" Click="BtnTitleHelp_Click"
                                         SvgIcon="lucide/circle-help" />
-                    <Grid Grid.Column="1" ClipToBounds="True">
+                    <Grid x:Name="PanTitleContentHost" Grid.Column="1" ClipToBounds="True">
                     <Grid x:Name="PanTitleMain" HorizontalAlignment="Stretch">
                         <Grid.ColumnDefinitions>
-                            <!-- 两侧等宽，Tab 居中；标题在左列内完整等比缩放。 -->
+                            <!-- 两侧等宽，Tab 居中；导航宽度受可用空间限制，标题在右列内等比缩放。 -->
                             <ColumnDefinition x:Name="ColTitleLeft" Width="1*" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition x:Name="ColTitleRight" Width="1*" />
@@ -215,11 +215,15 @@
                             </Border>
                         </Grid>
                         </Viewbox>
-                        <controls:BlurBorder Grid.Column="1" Height="35" VerticalAlignment="Center" Margin="8,0"
+                        <Viewbox Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 MaxWidth="{Binding ActualWidth, ElementName=PanTitleContentHost}">
+                        <Grid Height="35">
+                        <controls:BlurBorder Height="35" VerticalAlignment="Center" Margin="8,0"
                                              CornerRadius="17.5" BlurRadius="10" BlurSamplingRate="0.5"
                                              Background="#18FFFFFF" BorderBrush="{DynamicResource GlassEdge}"
                                              BorderThickness="1" IsHitTestVisible="False" />
-                        <StackPanel Grid.Column="1" x:Name="PanTitleSelect" HorizontalAlignment="Center" Height="27"
+                        <StackPanel x:Name="PanTitleSelect" HorizontalAlignment="Center" Height="27"
                                     VerticalAlignment="Center" Orientation="Horizontal" Margin="13,0" Background="Transparent"
                                     MouseLeftButtonDown="PanTitleSelect_MouseLeftButtonDown"
                                     MouseMove="PanTitleSelect_MouseMove"
@@ -249,6 +253,8 @@
                                                  LogoScale="1"
                                                  SvgIcon="lucide/info" />
                         </StackPanel>
+                        </Grid>
+                        </Viewbox>
                     </Grid>
                     <Grid x:Name="PanTitleInner" Visibility="Collapsed" Margin="-16,0,0,0" Opacity="0">
                         <local:MyIconButton HorizontalAlignment="Left" Theme="White" x:Name="BtnTitleInner"

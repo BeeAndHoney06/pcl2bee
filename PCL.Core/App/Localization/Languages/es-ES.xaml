@@ -4031,4 +4031,11 @@
     <sys:String x:Key="AI.Page.Title">Control de IA</sys:String>
     <sys:String x:Key="AI.Page.Description">Habla con la IA y deja que maneje el lanzador</sys:String>
     <sys:String x:Key="AI.Page.Welcome">Escribe tu pregunta abajo y la IA te ayudará a manejar el lanzador.</sys:String>
+    <sys:String x:Key="About.Left.Developers">Desarrolladores</sys:String>
+    <sys:String x:Key="About.Developers.Description">Gracias a nuestros desarrolladores. La lista se carga desde devinfo.json en el directorio de la aplicación. Vuelve a abrir esta página tras editarlo para actualizarla.</sys:String>
+    <sys:String x:Key="About.Developers.Bilibili">Perfil de Bilibili</sys:String>
+    <sys:String x:Key="About.Developers.GitHub">Perfil de GitHub</sys:String>
+    <sys:String x:Key="About.Developers.Website">Sitio web personal</sys:String>
+    <sys:String x:Key="About.Developers.Empty">No hay desarrolladores configurados. Añade nombres y descripciones a devinfo.json.</sys:String>
+    <sys:String x:Key="About.Developers.Error">No se pudo cargar la lista. Comprueba que devinfo.json existe en el directorio de la aplicación y contiene JSON válido.</sys:String>
 </ResourceDictionary>

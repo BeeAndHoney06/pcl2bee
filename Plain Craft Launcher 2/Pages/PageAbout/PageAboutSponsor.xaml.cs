@@ -4,7 +4,7 @@ namespace PCL;
 
 public partial class PageAboutSponsor
 {
-    private const string SponsorUrl = "https://afdian.com/a/pcl2bee";
+    private const string SponsorUrl = "https://afdian.com/a/ljashke";
 
     public PageAboutSponsor()
     {

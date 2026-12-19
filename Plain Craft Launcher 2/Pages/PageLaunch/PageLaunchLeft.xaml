@@ -5,7 +5,7 @@
                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                   xmlns:local="clr-namespace:PCL"
                   mc:Ignorable="d" x:Name="PanBack"
-                  d:DesignHeight="417.2" Width="300">
+                  d:DesignHeight="417.2" d:DesignWidth="900">
     <Grid Name="PanInput" RenderTransformOrigin="0.5,0.5">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -16,11 +16,11 @@
             <RowDefinition Height="12" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="20" />
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" MinWidth="20" />
+            <ColumnDefinition Width="125" />
             <ColumnDefinition Width="10" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="125" />
+            <ColumnDefinition Width="*" MinWidth="20" />
         </Grid.ColumnDefinitions>
         <Grid.RenderTransform>
             <ScaleTransform />
@@ -31,12 +31,13 @@
                         Click="BtnMore_Click"
                         Margin="0,10,0,0" TextPadding="36" Text="{DynamicResource Launch.Home.InstanceSettings}" />
         <local:MyCard Grid.ColumnSpan="5" Grid.Row="1" Margin="20,12,20,16"
+                      HorizontalAlignment="Center" Width="260"
                       VerticalAlignment="Center" MaxHeight="190" UseAnimation="False">
             <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <Grid Margin="10,12" x:Name="PanLogin" />
             </local:MyScrollViewer>
         </local:MyCard>
-        <Grid Grid.ColumnSpan="5" Grid.Row="2" RenderTransformOrigin="0.5,0.5">
+        <Grid Grid.ColumnSpan="5" Grid.Row="2" Width="300" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
             <Grid.RenderTransform>
                 <TransformGroup>
                     <ScaleTransform x:Name="AprilScaleTrans" />
@@ -55,7 +56,7 @@
                 </TextBlock.RenderTransform>
             </TextBlock>
         </Grid>
-        <Border Grid.Row="4" Grid.ColumnSpan="5" Height="40" Margin="20,8,20,0"
+        <Border Grid.Row="4" Grid.ColumnSpan="5" Height="40" Margin="32,8,32,0"
                 CornerRadius="20" Background="{DynamicResource GlassControl}"
                 BorderBrush="{DynamicResource GlassEdge}" BorderThickness="1">
             <Grid>
@@ -80,7 +81,7 @@
             </Grid>
         </Border>
     </Grid>
-    <Grid Name="PanLaunching" RenderTransformOrigin="0.5,0.5" Visibility="Collapsed" Opacity="0">
+    <Grid Name="PanLaunching" Width="300" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5" Visibility="Collapsed" Opacity="0">
         <Grid.RenderTransform>
             <ScaleTransform ScaleX="0.8" ScaleY="0.8" />
         </Grid.RenderTransform>

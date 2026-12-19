@@ -27,7 +27,7 @@
         <!-- ✅ 修复 NETSDK1097 / 1067：AnyCPU 强制走 win-x64 -->
         <RuntimeIdentifier Condition="'$(Platform)' == 'AnyCPU' or '$(Platform)' == 'x64'">win-x64</RuntimeIdentifier>
         <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
-
+        <RuntimeIdentifier Condition="'$(Platform)' == 'X86'">win-x86</RuntimeIdentifier>
         <EnableWindowsTargeting>true</EnableWindowsTargeting>
         <MapFileExtensions>true</MapFileExtensions>
         <TargetCulture>zh-CN</TargetCulture>
@@ -159,6 +159,7 @@
 
     <ItemGroup>
         <Content Include="LICENCE" />
+        <Content Include="devinfo.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     </ItemGroup>
 
     <!-- ================= 自动版本号 ================= -->
